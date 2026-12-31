@@ -4,7 +4,7 @@ Add-Type -AssemblyName System.Drawing
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 function Decode-Label([string]$value) { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($value)) }
 $form = New-Object Windows.Forms.Form
-$form.Text = Decode-Label '5LiJ5bqT5Y+M6K+t5paH54yu5rGH57yW'
+$form.Text = Decode-Label '5paH54yu5qOA57Si'
 $form.ClientSize = [Drawing.Size]::new(470,290)
 $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
