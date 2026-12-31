@@ -41,7 +41,7 @@ if ($choice -eq 'Yes') {
     $allText = '\u5168\u90e8\u6ee1\u8db3 AND\uff08\u6240\u6709\u5173\u952e\u8bcd\uff09'
     $anyText = '\u4efb\u4e00\u6ee1\u8db3 OR\uff08\u81f3\u5c11\u4e00\u4e2a\u5173\u952e\u8bcd\uff09'
 } else { '{"cancelled":true}'; return }
-$form = NewPanel 365
+$form = NewPanel 515
 $null = AddField $form Label $title 20 16 520 26
 $inputBox = AddField $form TextBox '' 20 44 520 30
 $null = AddField $form Label '\u591a\u9879\u7528\u9017\u53f7\uff08\uff0c\u6216 ,\uff09\u6216\u987f\u53f7\uff08\u3001\uff09\u9694\u5f00' 20 80 520 25
@@ -49,12 +49,31 @@ $null = AddField $form Label $example 20 105 520 26
 $all = AddField $form RadioButton $allText 20 143 250 30
 $any = AddField $form RadioButton $anyText 270 143 285 30
 $all.Checked = $true
-$null = AddField $form Label '\u76ee\u6807\u603b\u7bc7\u6570\uff08\u4f8b\u5982 30\uff09' 20 198 240 28
-$null = AddField $form Label '\u8d77\u59cb\u5e74\u4efd\uff08\u4f8b\u5982 2008\uff09' 288 198 245 28
-$countBox = AddField $form TextBox '' 20 229 240 30
-$yearBox = AddField $form TextBox '' 288 229 250 30
-$ok = AddField $form Button '\u5f00\u59cb\u68c0\u7d22' 290 296 120 42
-$cancel = AddField $form Button '\u53d6\u6d88' 425 296 112 42
+$null = AddField $form Label '\u603b\u7bc7\u6570\uff08\u7559\u7a7a\u4e3a\u5168\u90e8\uff09' 20 184 250 28
+$null = AddField $form Label '\u8d77\u59cb\u5e74\uff08\u7559\u7a7a\u4e0d\u9650\u5e74\u4efd\uff09' 288 184 260 28
+$countBox = AddField $form TextBox '' 20 212 240 30
+$yearBox = AddField $form TextBox '' 288 212 250 30
+$null = AddField $form Label '\u6536\u5f55\u6a21\u5f0f' 20 256 110 27
+$policy = AddField $form ComboBox '' 135 252 403 30
+$policy.DropDownStyle = 'DropDownList'
+foreach ($option in @('\u5168\u90e8\u7b26\u5408\u6761\u4ef6\u7684\u6587\u732e\uff08\u542b\u4ec5\u6709\u9898\u5f55\uff09','\u81f3\u5c11\u6709\u5b8c\u6574\u6458\u8981','\u5b8c\u6574\u6458\u8981\u548c\u72ec\u7acb\u7ed3\u8bba\u5747\u53ef\u83b7\u53d6')) {
+    [void]$policy.Items.Add((LabelText $option))
+}
+$policy.SelectedIndex = 0
+$custom = AddField $form CheckBox '\u81ea\u5b9a\u4e49\u6570\u636e\u5e93\uff08\u4e0d\u52fe\u9009\u65f6\u4f7f\u7528\u5168\u90e8\u53ef\u7528\u5e93\uff09' 20 290 520 28
+$dbNames = @('PubMed','arXiv','Crossref','OpenAlex','Semantic Scholar','ORCID','Europe PMC','Scopus','Google Scholar')
+$boxes = @()
+for ($i=0; $i -lt $dbNames.Count; $i++) {
+    $box = AddField $form CheckBox $dbNames[$i] (20+175*($i%3)) (322+28*[math]::Floor($i/3)) 175 27
+    $box.Checked = $true
+    $box.Enabled = $false
+    $boxes += $box
+}
+$custom.Add_CheckedChanged({ foreach ($box in $boxes) { $box.Enabled = $custom.Checked } })
+$full = AddField $form CheckBox '\u5c1d\u8bd5\u83b7\u53d6\u5f00\u653e\u53ca\u5df2\u83b7\u6388\u6743\u7684\u5168\u6587' 20 412 520 30
+$full.Checked = $true
+$ok = AddField $form Button '\u5f00\u59cb\u68c0\u7d22' 290 455 120 42
+$cancel = AddField $form Button '\u53d6\u6d88' 425 455 112 42
 $cancel.DialogResult = 'Cancel'
 $form.AcceptButton = $ok
 $form.CancelButton = $cancel
@@ -63,15 +82,25 @@ $ok.Add_Click({
     $items = @($raw -split '[,\uFF0C\u3001]' | ForEach-Object { $_.Trim() } | Where-Object { $_ } | Select-Object -Unique)
     $n = $countBox.Text.Trim()
     $year = $yearBox.Text.Trim()
-    if (!$items.Count -or $raw -match '^x+$' -or $n -notmatch '^[1-9][0-9]*$' -or $year -notmatch '^[1-9][0-9]{3}$' -or [int]$year -gt (Get-Date).Year) {
-        [void][Windows.Forms.MessageBox]::Show($form,(LabelText '\u8bf7\u8f93\u5165\u6709\u6548\u68c0\u7d22\u5185\u5bb9\u3001\u6b63\u6574\u6570\u7bc7\u6570\u53ca\u4e0d\u665a\u4e8e\u4eca\u5e74\u7684\u56db\u4f4d\u5e74\u4efd\u3002'))
+    $sources = @($boxes | Where-Object { $_.Checked } | ForEach-Object { $_.Text })
+    if (!$custom.Checked) { $sources = @('all') }
+    $level = @('all','abstract','complete')[$policy.SelectedIndex]
+    if (!$items.Count -or $raw -match '^x+$' -or !$sources.Count -or ($n -and $n -notmatch '^[1-9][0-9]*$') -or ($year -and ($year -notmatch '^[1-9][0-9]{3}$' -or [int]$year -gt (Get-Date).Year))) {
+        [void][Windows.Forms.MessageBox]::Show($form,(LabelText '\u8bf7\u586b\u5199\u68c0\u7d22\u5185\u5bb9\u5e76\u9009\u62e9\u6570\u636e\u5e93\u3002\u7bc7\u6570\u4e3a\u6b63\u6574\u6570\uff0c\u5e74\u4efd\u4e3a\u4e0d\u665a\u4e8e\u4eca\u5e74\u7684\u56db\u4f4d\u6570\uff0c\u4e24\u8005\u5747\u53ef\u7559\u7a7a\u3002'))
         return
     }
+    if ($level -eq 'complete' -and !$full.Checked) {
+        [void][Windows.Forms.MessageBox]::Show($form,(LabelText '\u5b8c\u6574\u6536\u5f55\u6a21\u5f0f\u9700\u8981\u52fe\u9009\u5168\u6587\u83b7\u53d6\u3002'))
+        return
+    }
+    if (!$n) { $n = 'all' }
+    if (!$year) { $year = $null } else { $year = [int]$year }
     $logic = if ($any.Checked) { 'OR' } else { 'AND' }
-    $form.Tag = @{mode=$mode; items=$items; raw=$raw; logic=$logic; count=$n; start_year=[int]$year}
+    $form.Tag = @{mode=$mode; items=$items; raw=$raw; logic=$logic; count=$n; start_year=$year; sources=$sources; inclusion=$level; full_text=$full.Checked}
     $form.DialogResult = 'OK'
 })
 try {
     if ($form.ShowDialog() -eq 'OK') { $form.Tag | ConvertTo-Json -Compress }
     else { '{"cancelled":true}' }
 } finally { $form.Dispose() }
+
