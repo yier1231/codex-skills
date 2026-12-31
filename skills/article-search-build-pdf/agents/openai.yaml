@@ -1,4 +1,4 @@
 interface:
-  display_name: 文献检索
-  short_description: 并行检索三个学术数据库，核对摘要和结论原文并制作逐篇双语 PDF
+  display_name: article-search-build-pdf
+  short_description: article-search-build-pdf
   default_prompt: 使用 $article-search-build-pdf 检索文献并制作单篇单页的双语 PDF。
