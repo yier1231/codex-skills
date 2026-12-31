@@ -3,7 +3,7 @@ name: article-search-build-pdf
 description: 弹窗填写主题、篇数和年份，同步检索 PubMed、arXiv 和 Crossref，逐篇核对完整摘要及结论并翻译成中文，生成单篇单页、按发表时间倒序的双语 PDF。
 ---
 
-# 三库双语文献汇编
+# 文献检索
 
 ## 参数窗口
 
