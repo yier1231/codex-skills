@@ -42,7 +42,7 @@ if ($choice -eq 'Yes') {
     $anyText = '\u4efb\u4e00\u6ee1\u8db3 OR\uff08\u81f3\u5c11\u4e00\u4e2a\u5173\u952e\u8bcd\uff09'
 } else { '{"cancelled":true}'; return }
 $offset = if ($mode -eq 'author') { 0 } else { 40 }
-$buttonY = if ($mode -eq 'author') { 455 } else { 225 }
+$buttonY = if ($mode -eq 'author') { 419 } else { 225 }
 $form = NewPanel ($buttonY + 60)
 $null = AddField $form Label $title 20 16 520 26
 $inputBox = AddField $form TextBox '' 20 44 520 30
@@ -75,8 +75,6 @@ for ($i=0; $i -lt $dbNames.Count; $i++) {
     $boxes += $box
 }
 $custom.Add_CheckedChanged({ foreach ($box in $boxes) { $box.Enabled = $custom.Checked } })
-    $full = AddField $form CheckBox '\u5c1d\u8bd5\u83b7\u53d6\u5f00\u653e\u53ca\u5df2\u83b7\u6388\u6743\u7684\u5168\u6587' 20 412 520 30
-$full.Checked = $true
 }
 $ok = AddField $form Button '\u5f00\u59cb\u68c0\u7d22' 290 $buttonY 120 42
 $cancel = AddField $form Button '\u53d6\u6d88' 425 $buttonY 112 42
@@ -99,7 +97,6 @@ $ok.Add_Click({
     $getFull = $true
     if ($mode -eq 'author') {
         $level = @('all','abstract','complete')[$policy.SelectedIndex]
-        $getFull = $full.Checked
     }
     if (!$sources.Count) {
         [void][Windows.Forms.MessageBox]::Show($form,(LabelText '\u8bf7\u9009\u62e9\u81f3\u5c11\u4e00\u4e2a\u6570\u636e\u5e93\u3002'))
@@ -107,10 +104,6 @@ $ok.Add_Click({
     }
     if (!$items.Count -or $raw -match '^x+$' -or ($n -and $n -notmatch '^[1-9][0-9]*$') -or ($year -and ($year -notmatch '^[1-9][0-9]{3}$' -or [int]$year -gt (Get-Date).Year))) {
         [void][Windows.Forms.MessageBox]::Show($form,(LabelText '\u8bf7\u68c0\u67e5\u8f93\u5165\u5185\u5bb9\u3002\u7bc7\u6570\u4e3a\u6b63\u6574\u6570\uff0c\u5e74\u4efd\u4e3a\u4e0d\u665a\u4e8e\u4eca\u5e74\u7684\u56db\u4f4d\u6570\uff0c\u4e24\u8005\u5747\u53ef\u7559\u7a7a\u3002'))
-        return
-    }
-    if ($level -eq 'complete' -and !$getFull) {
-        [void][Windows.Forms.MessageBox]::Show($form,(LabelText '\u5b8c\u6574\u6536\u5f55\u6a21\u5f0f\u9700\u8981\u52fe\u9009\u5168\u6587\u83b7\u53d6\u3002'))
         return
     }
     if (!$n) { $n = 'all' }
